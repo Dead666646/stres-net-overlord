@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Стресс под контролем — интерактивный веб-ресурс для молодёжи: тест уровня стресса, дыхательная практика, трекер симптомов, калькулятор нагрузки и виртуальный помощник." />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="author" content="Точка выбора" />
+  <!-- Security headers (для статических хостингов без возможности настройки на сервере) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="x-content-type-options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="permissions-policy" content="geolocation=(), microphone=(), camera=(), payment=()" />
+  <title>Стресс под контролем — интерактивный ресурс для молодёжи</title>
+  <style>
+    /* ===========================================================
+       ПЕРЕМЕННЫЕ И БАЗОВЫЕ СТИЛИ
+       =========================================================== */
+    :root {
+      --color-bg: #f7faf9;
+      --color-bg-alt: #eef6f4;
+      --color-surface: #ffffff;
+      --color-primary: #0f766e;
+      --color-primary-dark: #115e59;
+      --color-primary-light: #5eead4;
+      --color-accent: #f59e0b;
+      --color-accent-dark: #b45309;
+      --color-danger: #dc2626;
+      --color-success: #16a34a;
+      --color-text: #1f2937;
+      --color-text-muted: #4b5563;
+      --color-border: #d1d5db;
+      --shadow-sm: 0 1px 2px rgba(15, 118, 110, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 118, 110, 0.10);
+      --shadow-lg: 0 12px 32px rgba(15, 118, 110, 0.15);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      --max-w: 1140px;
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--color-text);
+      background: var(--color-bg);
+      overflow-x: hidden;
+    }
+    img, svg, canvas { max-width: 100%; height: auto; }
+    a { color: var(--color-primary-dark); text-decoration: none; }
+    a:hover, a:focus-visible { text-decoration: underline; }
+    h1, h2, h3, h4 { line-height: 1.2; color: var(--color-primary-dark); margin: 0 0 0.5em; }
+    h1 { font-size: clamp(1.9rem, 5vw, 3.2rem); font-weight: 800; }
+    h2 { font-size: clamp(1.5rem, 3.5vw, 2.2rem); font-weight: 700; }
+    h3 { font-size: clamp(1.15rem, 2.5vw, 1.5rem); font-weight: 600; }
+    p { margin: 0 0 1em; }
+    ul { margin: 0 0 1em; padding-left: 1.2em; }
+    .container { max-width: var(--max-w); margin: 0 auto; padding: 0 1.25rem; }
+    .section { padding: clamp(2.5rem, 6vw, 5rem) 0; }
+    .section--alt { background: var(--color-bg-alt); }
+    .section-title { text-align: center; margin-bottom: 2.5rem; }
+    .section-title p { color: var(--color-text-muted); max-width: 60ch; margin: 0 auto; }
+    :focus-visible { outline: 3px solid var(--color-primary-light); outline-offset: 2px; border-radius: 4px; }
+
+    /* ===========================================================
+       ШАПКА И НАВИГАЦИЯ
+       =========================================================== */
+    .site-header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: saturate(180%) blur(10px);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; padding: 0.7rem 1.25rem; max-width: var(--max-w); margin: 0 auto;
+    }
+    .logo { display: flex; align-items: center; gap: 0.55rem; font-weight: 800; color: var(--color-primary-dark); font-size: 1.1rem; }
+    .logo svg { width: 36px; height: 36px; }
+    .nav-links { display: flex; gap: 0.25rem; align-items: center; flex-wrap: wrap; }
+    .nav-links a { padding: 0.5rem 0.8rem; border-radius: var(--radius-sm); font-weight: 500; color: var(--color-text); transition: background var(--transition); }
+    .nav-links a:hover, .nav-links a:focus-visible { background: var(--color-bg-alt); text-decoration: none; }
+    .nav-toggle {
+      display: none; background: transparent; border: 0; cursor: pointer;
+      padding: 0.5rem; border-radius: var(--radius-sm);
+    }
+    .nav-toggle span { display: block; width: 24px; height: 2px; background: var(--color-primary-dark); position: relative; transition: var(--transition); }
+    .nav-toggle span::before, .nav-toggle span::after {
+      content: ""; position: absolute; left: 0; width: 24px; height: 2px; background: var(--color-primary-dark); transition: var(--transition);
+    }
+    .nav-toggle span::before { top: -7px; }
+    .nav-toggle span::after { top: 7px; }
+    .nav-toggle[aria-expanded="true"] span { background: transparent; }
+    .nav-toggle[aria-expanded="true"] span::before { transform: rotate(45deg); top: 0; }
+    .nav-toggle[aria-expanded="true"] span::after { transform: rotate(-45deg); top: 0; }
+
+    @media (max-width: 860px) {
+      .nav-toggle { display: block; }
+      .nav-links {
+        position: absolute; top: 100%; left: 0; right: 0; flex-direction: column;
+        background: var(--color-surface); padding: 0.5rem 1rem 1rem; gap: 0;
+        border-bottom: 1px solid var(--color-border); box-shadow: var(--shadow-md);
+        max-height: 0; overflow: hidden; transition: max-height 0.3s ease;
+      }
+      .nav-links.open { max-height: 80vh; }
+      .nav-links a { padding: 0.75rem 0.5rem; border-bottom: 1px solid var(--color-bg-alt); width: 100%; }
+    }
+
+    /* ===========================================================
+       HERO
+       =========================================================== */
+    .hero {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, #0f766e 0%, #14b8a6 60%, #5eead4 100%);
+      color: #fff; padding: clamp(3rem, 8vw, 6rem) 0;
+    }
+    .hero::before {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 80% 20%, rgba(255,255,255,0.18), transparent 50%),
+                  radial-gradient(circle at 10% 80%, rgba(245, 158, 11, 0.25), transparent 45%);
+      pointer-events: none;
+    }
+    .hero-inner { position: relative; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 2.5rem; align-items: center; }
+    .hero h1 { color: #fff; margin-bottom: 0.6rem; }
+    .hero .lead { font-size: clamp(1.05rem, 2vw, 1.25rem); opacity: 0.95; max-width: 56ch; margin-bottom: 1.5rem; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.85rem 1.4rem; border-radius: 999px; font-weight: 600; font-size: 1rem;
+      cursor: pointer; border: 2px solid transparent; transition: var(--transition);
+      font-family: inherit;
+    }
+    .btn--primary { background: var(--color-accent); color: #1f2937; }
+    .btn--primary:hover { background: #fbbf24; transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .btn--ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,0.7); }
+    .btn--ghost:hover { background: rgba(255,255,255,0.12); }
+    .btn--outline { background: transparent; color: var(--color-primary-dark); border-color: var(--color-primary); }
+    .btn--outline:hover { background: var(--color-primary); color: #fff; }
+
+    .hero-visual { display: flex; justify-content: center; align-items: center; }
+    .hero-orb { width: min(360px, 80vw); height: min(360px, 80vw); position: relative; }
+    .hero-orb svg { width: 100%; height: 100%; }
+    .pulse-ring { animation: pulseRing 4s ease-out infinite; transform-origin: center; }
+    .pulse-ring:nth-child(2) { animation-delay: 1.3s; }
+    .pulse-ring:nth-child(3) { animation-delay: 2.6s; }
+    @keyframes pulseRing {
+      0%   { transform: scale(0.7); opacity: 0.7; }
+      80%  { opacity: 0; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+    .floating-leaf { animation: floatLeaf 6s ease-in-out infinite; transform-origin: center; }
+    .floating-leaf:nth-child(4) { animation-delay: -2s; }
+    .floating-leaf:nth-child(5) { animation-delay: -4s; }
+    @keyframes floatLeaf {
+      0%, 100% { transform: translateY(0) rotate(0); }
+      50%      { transform: translateY(-12px) rotate(8deg); }
+    }
+
+    @media (max-width: 768px) {
+      .hero-inner { grid-template-columns: 1fr; text-align: center; }
+      .hero-cta { justify-content: center; }
+    }
+
+    /* ===========================================================
+       КАРТОЧКИ / СЕТКИ
+       =========================================================== */
+    .grid { display: grid; gap: 1.5rem; }
+    .grid--3 { grid-template-columns: repeat(3, 1fr); }
+    .grid--2 { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 900px) { .grid--3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .grid--3, .grid--2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--color-surface); border-radius: var(--radius-md);
+      padding: 1.5rem; box-shadow: var(--shadow-sm); border: 1px solid var(--color-border);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .card-icon {
+      width: 56px; height: 56px; border-radius: 14px; background: var(--color-bg-alt);
+      display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: var(--color-primary);
+    }
+    .card h3 { margin-bottom: 0.4rem; }
+    .card p { color: var(--color-text-muted); margin: 0; }
+
+    /* ===========================================================
+       ТЕСТ НА УРОВЕНЬ СТРЕССА
+       =========================================================== */
+    .quiz { max-width: 760px; margin: 0 auto; }
+    .quiz-progress {
+      display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;
+      color: var(--color-text-muted); font-weight: 600; font-size: 0.95rem;
+    }
+    .progress-bar { flex: 1; height: 8px; background: var(--color-bg-alt); border-radius: 999px; overflow: hidden; }
+    .progress-bar > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light)); transition: width 0.4s ease; }
+    .question-block {
+      background: var(--color-surface); padding: 1.75rem; border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm); border: 1px solid var(--color-border);
+    }
+    .question-block h3 { margin-bottom: 1.25rem; }
+    .options { display: grid; gap: 0.6rem; }
+    .option {
+      display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 1rem;
+      border: 2px solid var(--color-border); border-radius: var(--radius-sm);
+      cursor: pointer; transition: var(--transition); background: #fff;
+    }
+    .option:hover { border-color: var(--color-primary-light); background: var(--color-bg-alt); }
+    .option input { accent-color: var(--color-primary); width: 18px; height: 18px; }
+    .option.selected { border-color: var(--color-primary); background: var(--color-bg-alt); }
+    .quiz-actions { display: flex; justify-content: space-between; margin-top: 1.5rem; gap: 1rem; flex-wrap: wrap; }
+    .quiz-result {
+      display: none; text-align: center; padding: 2rem; background: var(--color-surface);
+      border-radius: var(--radius-md); box-shadow: var(--shadow-md); border-top: 6px solid var(--color-primary);
+    }
+    .quiz-result.show { display: block; animation: fadeUp 0.5s ease; }
+    .result-score { font-size: clamp(2.5rem, 7vw, 4rem); font-weight: 800; color: var(--color-primary); line-height: 1; }
+    .result-level { display: inline-block; padding: 0.35rem 1rem; border-radius: 999px; font-weight: 600; margin: 0.5rem 0 1rem; }
+    .level-low { background: #dcfce7; color: var(--color-success); }
+    .level-mid { background: #fef3c7; color: var(--color-accent-dark); }
+    .level-high { background: #fee2e2; color: var(--color-danger); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ===========================================================
+       ДЫХАТЕЛЬНАЯ ПРАКТИКА
+       =========================================================== */
+    .breathing-wrap {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center;
+      max-width: 880px; margin: 0 auto;
+    }
+    .breather-stage {
+      position: relative; aspect-ratio: 1; max-width: 360px; margin: 0 auto; width: 100%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .breather {
+      width: 60%; height: 60%; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, var(--color-primary-light), var(--color-primary) 70%);
+      box-shadow: 0 0 40px rgba(20, 184, 166, 0.4);
+      transition: transform 4s ease-in-out;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 600; font-size: 1.1rem; text-align: center;
+    }
+    .breather.inhale { transform: scale(1.5); }
+    .breather.exhale { transform: scale(0.85); }
+    .breather-ring {
+      position: absolute; inset: 0; border: 2px dashed var(--color-primary-light);
+      border-radius: 50%; opacity: 0.5; animation: spin 18s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .breathing-info h3 { margin-bottom: 0.5rem; }
+    .breathing-info p { color: var(--color-text-muted); }
+    .breath-phase { font-size: 1.3rem; font-weight: 700; color: var(--color-primary); margin: 1rem 0; min-height: 1.6em; }
+    .breath-counter { font-size: 0.9rem; color: var(--color-text-muted); }
+
+    @media (max-width: 768px) { .breathing-wrap { grid-template-columns: 1fr; } }
+
+    /* ===========================================================
+       ТРЕКЕР СИМПТОМОВ
+       =========================================================== */
+    .tracker-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: start; }
+    @media (max-width: 860px) { .tracker-grid { grid-template-columns: 1fr; } }
+    .checklist { display: grid; gap: 0.6rem; }
+    .check-item {
+      display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 1rem;
+      background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+      cursor: pointer; transition: var(--transition);
+    }
+    .check-item:hover { border-color: var(--color-primary-light); }
+    .check-item input { accent-color: var(--color-primary); width: 20px; height: 20px; }
+    .check-item.checked { background: #f0fdf4; border-color: var(--color-success); }
+    .check-item.checked label { text-decoration: line-through; color: var(--color-text-muted); }
+    .tracker-meter { background: var(--color-surface); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--color-border); box-shadow: var(--shadow-sm); }
+    .meter-value { font-size: 2.5rem; font-weight: 800; color: var(--color-primary); }
+    .meter-bar { height: 12px; background: var(--color-bg-alt); border-radius: 999px; overflow: hidden; margin: 1rem 0; }
+    .meter-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--color-success), var(--color-accent), var(--color-danger)); transition: width 0.6s ease; border-radius: 999px; }
+    .meter-note { font-size: 0.9rem; color: var(--color-text-muted); }
+
+    /* ===========================================================
+       КАЛЬКУЛЯТОР НАГРУЗКИ
+       =========================================================== */
+    .calc { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; max-width: 920px; margin: 0 auto; }
+    @media (max-width: 860px) { .calc { grid-template-columns: 1fr; } }
+    .calc-form .field { margin-bottom: 1rem; }
+    .calc-form label { display: block; font-weight: 600; margin-bottom: 0.35rem; font-size: 0.95rem; }
+    .calc-form input[type="range"] { width: 100%; accent-color: var(--color-primary); }
+    .range-val { color: var(--color-primary); font-weight: 700; }
+    .calc-result { background: var(--color-surface); padding: 1.75rem; border-radius: var(--radius-md); border: 1px solid var(--color-border); box-shadow: var(--shadow-sm); }
+    .gauge { position: relative; width: 100%; aspect-ratio: 2 / 1.1; max-width: 320px; margin: 0 auto 1rem; }
+    .gauge svg { width: 100%; height: 100%; }
+    .gauge-label { text-align: center; }
+    .gauge-label .pct { font-size: 2.4rem; font-weight: 800; color: var(--color-primary); }
+    .gauge-label .status { font-weight: 600; }
+    .recommend { background: var(--color-bg-alt); padding: 1rem; border-radius: var(--radius-sm); margin-top: 1rem; font-size: 0.95rem; }
+    .recommend h4 { color: var(--color-primary-dark); margin-bottom: 0.4rem; }
+
+    /* ===========================================================
+       ЧАТ-БОТ
+       =========================================================== */
+    .chatbot {
+      max-width: 640px; margin: 0 auto;
+      background: var(--color-surface); border-radius: var(--radius-md);
+      border: 1px solid var(--color-border); box-shadow: var(--shadow-md); overflow: hidden;
+    }
+    .chat-header { background: var(--color-primary); color: #fff; padding: 1rem 1.25rem; display: flex; align-items: center; gap: 0.6rem; }
+    .chat-header .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--color-success); box-shadow: 0 0 0 0 rgba(22,163,74,0.6); animation: blink 2s infinite; }
+    @keyframes blink {
+      0%   { box-shadow: 0 0 0 0 rgba(22,163,74,0.6); }
+      70%  { box-shadow: 0 0 0 8px rgba(22,163,74,0); }
+      100% { box-shadow: 0 0 0 0 rgba(22,163,74,0); }
+    }
+    .chat-body { height: 320px; overflow-y: auto; padding: 1.25rem; background: var(--color-bg-alt); display: flex; flex-direction: column; gap: 0.6rem; }
+    .msg { max-width: 80%; padding: 0.7rem 1rem; border-radius: 14px; line-height: 1.5; word-wrap: break-word; }
+    .msg--bot { background: #fff; border: 1px solid var(--color-border); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg--user { background: var(--color-primary); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .chat-quick { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.75rem 1rem; border-top: 1px solid var(--color-border); background: #fff; }
+    .chip {
+      padding: 0.4rem 0.85rem; border-radius: 999px; border: 1px solid var(--color-primary);
+      background: #fff; color: var(--color-primary-dark); font-size: 0.85rem; cursor: pointer; transition: var(--transition);
+    }
+    .chip:hover { background: var(--color-primary); color: #fff; }
+    .chat-input { display: flex; gap: 0.5rem; padding: 0.75rem; background: #fff; border-top: 1px solid var(--color-border); }
+    .chat-input input { flex: 1; padding: 0.65rem 0.9rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit; font-size: 0.95rem; }
+    .chat-input button { background: var(--color-primary); color: #fff; border: 0; padding: 0 1.1rem; border-radius: var(--radius-sm); cursor: pointer; font-weight: 600; transition: var(--transition); }
+    .chat-input button:hover { background: var(--color-primary-dark); }
+
+    /* ===========================================================
+       ИНФОГРАФИКА
+       =========================================================== */
+    .infographic { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    @media (max-width: 768px) { .infographic { grid-template-columns: repeat(2, 1fr); } }
+    .stat-card { background: var(--color-surface); padding: 1.5rem; text-align: center; border-radius: var(--radius-md); border: 1px solid var(--color-border); box-shadow: var(--shadow-sm); }
+    .stat-num { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; color: var(--color-primary); display: block; }
+    .stat-label { color: var(--color-text-muted); font-size: 0.92rem; margin-top: 0.3rem; }
+
+    /* ===========================================================
+       АККОРДЕОН / СОВЕТЫ
+       =========================================================== */
+    .accordion { max-width: 760px; margin: 0 auto; }
+    .acc-item { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-sm); margin-bottom: 0.6rem; overflow: hidden; }
+    .acc-head { padding: 1rem 1.25rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 600; background: #fff; transition: var(--transition); }
+    .acc-head:hover { background: var(--color-bg-alt); }
+    .acc-icon { transition: transform var(--transition); color: var(--color-primary); }
+    .acc-item.open .acc-icon { transform: rotate(45deg); }
+    .acc-body { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; padding: 0 1.25rem; }
+    .acc-item.open .acc-body { max-height: 400px; padding: 0 1.25rem 1rem; }
+
+    /* ===========================================================
+       ФОРМА ОБРАТНОЙ СВЯЗИ
+       =========================================================== */
+    .feedback { max-width: 560px; margin: 0 auto; background: var(--color-surface); padding: 2rem; border-radius: var(--radius-md); border: 1px solid var(--color-border); box-shadow: var(--shadow-sm); }
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+    .field input, .field textarea {
+      width: 100%; padding: 0.7rem 0.9rem; border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm); font-family: inherit; font-size: 1rem; transition: var(--transition);
+    }
+    .field input:focus, .field textarea:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(20,184,166,0.15); }
+    .field .hint { font-size: 0.85rem; color: var(--color-text-muted); margin-top: 0.3rem; }
+    .field .error { color: var(--color-danger); font-size: 0.85rem; margin-top: 0.3rem; display: none; }
+    .field.invalid input, .field.invalid textarea { border-color: var(--color-danger); }
+    .field.invalid .error { display: block; }
+    .form-status { padding: 0.85rem 1rem; border-radius: var(--radius-sm); margin-top: 1rem; display: none; }
+    .form-status.success { display: block; background: #dcfce7; color: var(--color-success); border: 1px solid #86efac; }
+    .form-status.error { display: block; background: #fee2e2; color: var(--color-danger); border: 1px solid #fca5a5; }
+    .consent { display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.9rem; color: var(--color-text-muted); }
+    .consent input { width: 18px; height: 18px; accent-color: var(--color-primary); margin-top: 0.2rem; }
+
+    /* ===========================================================
+       ПОДВАЛ
+       =========================================================== */
+    .site-footer { background: var(--color-primary-dark); color: #d1fae5; padding: 3rem 0 1.5rem; }
+    .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 2rem; }
+    @media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr; } }
+    .site-footer h4 { color: #fff; margin-bottom: 0.8rem; }
+    .site-footer a { color: #a7f3d0; }
+    .site-footer ul { list-style: none; padding: 0; }
+    .site-footer li { margin-bottom: 0.4rem; }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,0.15); margin-top: 2rem; padding-top: 1.25rem; font-size: 0.85rem; opacity: 0.85; text-align: center; }
+
+    /* ===========================================================
+       ДОСТУПНОСТЬ
+       =========================================================== */
+    .skip-link {
+      position: absolute; left: -999px; top: 0; background: var(--color-primary); color: #fff;
+      padding: 0.6rem 1rem; border-radius: 0 0 var(--radius-sm) 0; z-index: 100;
+    }
+    .skip-link:focus { left: 0; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+    /* Печать */
+    @media print {
+      .site-header, .site-footer, .nav-toggle, .hero-cta, .chatbot, .feedback { display: none; }
+      body { background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Перейти к основному содержимому</a>
+
+  <!-- ===================== ШАПКА ===================== -->
+  <header class="site-header">
+    <nav class="nav" aria-label="Главное меню">
+      <a href="#hero" class="logo" aria-label="Стресс под контролем — на главную">
+        <svg viewBox="0 0 48 48" role="img" aria-hidden="true">
+          <circle cx="24" cy="24" r="22" fill="#0f766e"/>
+          <path d="M14 26c2-6 6-9 10-9s8 3 10 9" stroke="#5eead4" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M14 30c2-3 6-5 10-5s8 2 10 5" stroke="#f59e0b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <circle cx="24" cy="22" r="2.5" fill="#fff"/>
+        </svg>
+        <span>Стресс под контролем</span>
+      </a>
+      <button class="nav-toggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="primary-menu">
+        <span></span>
+      </button>
+      <ul class="nav-links" id="primary-menu">
+        <li><a href="#about">О проекте</a></li>
+        <li><a href="#test">Тест стресса</a></li>
+        <li><a href="#breathing">Дыхание</a></li>
+        <li><a href="#tracker">Трекер</a></li>
+        <li><a href="#calc">Калькулятор</a></li>
+        <li><a href="#assistant">Помощник</a></li>
+        <li><a href="#privacy">Конфиденциальность</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- ===================== HERO ===================== -->
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="hero-inner">
+          <div>
+            <p style="text-transform:uppercase;letter-spacing:0.15em;font-size:0.85rem;opacity:0.85;margin-bottom:0.5rem;">Точка выбора · конкурс социальных проектов</p>
+            <h1 id="hero-title">Стресс под контролем</h1>
+            <p class="lead">Интерактивный ресурс для молодёжи: узнайте свой уровень стресса, научитесь техникам саморегуляции и получите персональные рекомендации. Без оценок и осуждения — только инструменты, которые работают.</p>
+            <div class="hero-cta">
+              <a href="#test" class="btn btn--primary">Пройти тест за 3 минуты</a>
+              <a href="#breathing" class="btn btn--ghost">Дыхательная практика</a>
+            </div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <div class="hero-orb">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <defs>
+                  <radialGradient id="orbGrad" cx="50%" cy="40%">
+                    <stop offset="0%" stop-color="#5eead4"/>
+                    <stop offset="100%" stop-color="#0f766e"/>
+                  </radialGradient>
+                </defs>
+                <circle class="pulse-ring" cx="100" cy="100" r="70" fill="none" stroke="#5eead4" stroke-width="2" opacity="0.6"/>
+                <circle class="pulse-ring" cx="100" cy="100" r="70" fill="none" stroke="#5eead4" stroke-width="2" opacity="0.6"/>
+                <circle class="pulse-ring" cx="100" cy="100" r="70" fill="none" stroke="#5eead4" stroke-width="2" opacity="0.6"/>
+                <circle cx="100" cy="100" r="55" fill="url(#orbGrad)"/>
+                <!-- Мозг упрощённый -->
+                <path d="M75 90c0-10 8-15 15-15s15 5 15 15c5 2 8 7 8 12 0 7-6 12-13 12H85c-7 0-13-5-13-12 0-5 3-10 8-12z" fill="#fff" opacity="0.9"/>
+                <path d="M85 100c2-3 5-4 8-4M100 100c2-2 5-3 8-3M88 110c2-1 5-2 8-2" stroke="#0f766e" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                <!-- Листья вокруг -->
+                <g class="floating-leaf">
+                  <path d="M30 60c8-6 18-6 24 0-6 8-16 8-24 0z" fill="#f59e0b" opacity="0.85"/>
+                </g>
+                <g class="floating-leaf">
+                  <path d="M170 140c-8 6-18 6-24 0 6-8 16-8 24 0z" fill="#fbbf24" opacity="0.85"/>
+                </g>
+                <g class="floating-leaf">
+                  <path d="M165 50c-6 8-14 10-20 6 4-8 12-12 20-6z" fill="#5eead4" opacity="0.9"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== О ПРОЕКТЕ ===================== -->
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="container">
+        <div class="section-title">
+          <h2 id="about-title">О проекте</h2>
+          <p>«Стресс под контролем» — это веб-ресурс, который помогает молодёжи распознавать стресс, понимать его причины и осваивать простые техники саморегуляции. Материалы основаны на рекомендациях ВОЗ и доказательных практиках когнитивно-поведенческой терапии.</p>
+        </div>
+        <div class="grid grid--3">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <h3>Самодиагностика</h3>
+            <p>Короткий тест из 8 вопросов определит ваш уровень стресса и предложит персональные рекомендации.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <h3>Техники релаксации</h3>
+            <p>Дыхательная практика «4-7-8», прогрессирующая мышечная релаксация и заземление 5-4-3-2-1.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+            </div>
+            <h3>Трекер и калькулятор</h3>
+            <p>Отслеживайте симптомы стресса и оценивайте нагрузку: учёба, работа, сон, активность.</p>
+          </article>
+        </div>
+
+        <!-- Инфографика -->
+        <div style="margin-top:2.5rem;">
+          <h3 style="text-align:center; margin-bottom:1.25rem;">Стресс у молодёжи: ключевые факты</h3>
+          <div class="infographic">
+            <div class="stat-card">
+              <span class="stat-num" data-count="73">0%</span>
+              <p class="stat-label">молодёжи 16–25 лет отмечают признаки стресса</p>
+            </div>
+            <div class="stat-card">
+              <span class="stat-num" data-count="42">0%</span>
+              <p class="stat-label">испытывают нарушения сна из-за напряжения</p>
+            </div>
+            <div class="stat-card">
+              <span class="stat-num" data-count="5">0</span>
+              <p class="stat-label">минут дыхательной практики снижают тревогу</p>
+            </div>
+            <div class="stat-card">
+              <span class="stat-num" data-count="80">0%</span>
+              <p class="stat-label">улучшений достигают регулярной тренировкой</p>
+            </div>
+          </div>
+          <p style="text-align:center; font-size:0.85rem; color:var(--color-text-muted); margin-top:1rem;">
+            Источник: обобщённые данные ВОЗ и открытых исследований. Цифры приведены для иллюстрации масштаба проблемы.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ТЕСТ НА УРОВЕНЬ СТРЕССА ===================== -->
+    <section class="section section--alt" id="test" aria-labelledby="test-title">
+      <div class="container">
+        <div class="section-title">
+          <h2 id="test-title">Тест: ваш уровень стресса</h2>
+          <p>Отвечайте честно — результаты видны только вам и не отправляются на сервер. 8 вопросов займут около 3 минут.</p>
+        </div>
+        <div class="quiz" id="stressQuiz">
+          <div class="quiz-progress">
+            <span>Вопрос <span id="qNum">1</span> из <span id="qTotal">8</span></span>
+            <div class="progress-bar"><span id="progressFill"></span></div>
+          </div>
+          <div class="question-block" id="questionBlock">
+            <!-- Вопросы вставляются через JS (без innerHTML с пользовательскими данными) -->
+          </div>
+          <div class="quiz-actions">
+            <button class="btn btn--outline" id="prevBtn" type="button">Назад</button>
+            <button class="btn btn--primary" id="nextBtn" type="button">Далее</button>
+          </div>
+          <div class="quiz-result" id="quizResult" role="region" aria-live="polite">
+            <p style="color:var(--color-text-muted); margin:0 0 0.5rem;">Ваш балл</p>
+            <div class="result-score" id="resultScore">0</div>
+            <div class="result-level" id="resultLevel">—</div>
+            <p id="resultText"></p>
+            <button class="btn btn--outline" id="restartBtn" type="button" style="margin-top:1.5rem;">Пройти заново</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ДЫХАТЕЛЬНАЯ ПРАКТИКА ===================== -->
+    <section class="section" id="breathing" aria-labelledby="breath-title">
+      <div class="container">
+        <div class="section-title">
+          <h2 id="breath-title">Дыхательная практика «4-7-8»</h2>
+          <p>Техника доктора Эндрю Вейла. Вдох 4 секунды → задержка 7 секунд → выдох 8 секунд. Снижает тревогу и помогает заснуть.</p>
+        </div>
+        <div class="breathing-wrap">
+          <div class="breather-stage">
+            <div class="breather-ring" aria-hidden="true"></div>
+            <div class="breather" id="breather" role="img" aria-label="Анимированный круг для дыхательной практики">Вдох</div>
+          </div>
+          <div class="breathing-info">
+            <h3>Как это работает</h3>
+            <p>Удлинённый выдох активирует парасимпатическую нервную систему, которая отвечает за расслабление. Уже после 3–4 циклов большинство людей чувствуют снижение напряжения.</p>
+            <div class="breath-phase" id="breathPhase" aria-live="polite">Нажмите «Старт»</div>
+            <p class="breath-counter">Цикл <span id="cycleCount">0</span> из 4</p>
+            <button class="btn btn--primary" id="breathBtn" type="button">Начать практику</button>
+            <p style="font-size:0.85rem; color:var(--color-text-muted); margin-top:1rem;">⚠ Не выполняйте практику за рулём или при головокружении. При беременности или хронических заболеваниях проконсультируйтесь с врачом.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ТРЕКЕР СИМПТОМОВ ===================== -->
+    <section class="section section--alt" id="tracker" aria-labelledby="tracker-title">
+      <div class="container">
+        <div class="section-title">
+          <h2 id="tracker-title">Трекер симптомов стресса</h2>
+          <p>Отметьте, что вы ощущали за последнюю неделю. Шкала справа покажет совокупный индикатор нагрузки. Данные сохраняются только в вашем браузере (localStorage).</p>
+        </div>
+        <div class="tracker-grid">
+          <div class="checklist" id="symptomList">
+            <!-- Элементы чек-листа вставляются через JS -->
+          </div>
+          <aside class="tracker-meter" aria-live="polite">
+            <p style="color:var(--color-text-muted); margin:0 0 0.3rem;">Индекс нагрузки</p>
+            <div class="meter-value"><span id="meterValue">0</span>/12</div>
+            <div class="meter-bar"><span class="meter-fill" id="meterFill"></span></div>
+            <p class="meter-note" id="meterNote">Отметьте симптомы, чтобы увидеть индикатор.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== КАЛЬКУЛЯТОР НАГРУЗКИ ===================== -->
+    <section class="section" id="calc" aria-labelledby="calc-title">
+      <div class="container">
+        <div class="section-title">
+          <h2 id="calc-title">Калькулятор стрессовой нагрузки</h2>
+          <p>Оцените свою неделю по 4 параметрам — получите индикатор нагрузки и рекомендации.</p>
+        </div>
+        <div class="calc">
+          <form class="calc-form" id="calcForm" novalidate>
+            <div class="field">
+              <label for="study">Учёба/работа (часов в день): <span class="range-val" id="studyVal">6</span></label>
+              <input type="range" id="study" name="study" min="0" max="16" value="6" />
+            </div>
+            <div class="field">
+              <label for="sleep">Сон (часов в сутки): <span class="range-val" id="sleepVal">7</span></label>
+              <input type="range" id="sleep" name="sleep" min="0" max="12" value="7" />
+            </div>
+            <div class="field">
+              <label for="activity">Физическая активность (часов в неделю): <span class="range-val" id="activityVal">3</span></label>
+              <input type="range" id="activity" name="activity" min="0" max="20" value="3" />
+            </div>
+            <div class="field">
+              <label for="screen">Экранное время вне учёбы (часов в день): <span class="range-val" id="screenVal">4</span></label>
+              <input type="range" id="screen" name="screen" min="0" max="12" value="4" />
+            </div>
+          </form>
+          <div class="calc-result" aria-live="polite">
+            <div class="gauge" aria-hidden="true">
+              <svg viewBox="0 0 200 110">
+                <path d="M10 100 A90 90 0 0 1 190 100" stroke="#e5e7eb" stroke-width="14" fill="none" stroke-linecap="round"/>
+                <path id="gaugeArc" d="M10 100 A90 90 0 0 1 190 100" stroke="#0f766e" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="0 283" style="transition: stroke-dasharray 0.6s ease, stroke 0.4s ease;"/>
+              </svg>
+            </div>
+            <div class="gauge-label">
+              <div class="pct"><span id="gaugePct">0</span>%</div>
+              <div class="status" id="gaugeStatus">—</div>
+            </div>
+            <div class="recommend" id="calcRecommend">
+              <h4>Рекомендация</h4>
+              <p id="calcRecText">Двигайте ползунки, чтобы получить персональную рекомендацию.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ВИРТУАЛЬНЫЙ ПОМОЩНИК ===================== -->
+    <section class="section section--alt" id="assistant" aria-labelledby="chat-title">
+      <div class="container">
+        <div class="section-title">
+          <h2 id="chat-title">Виртуальный помощник</h2>
+          <p>Простой чат-бот подскажет технику саморегуляции. Это не замена врача — при затяжном стрессе обратитесь к специалисту.</p>
+        </div>
+        <div class="chatbot">
+          <div class="chat-header">
+            <span class="dot" aria-hidden="true"></span>
+            <strong>Помощник «Стресс под контролем»</strong>
+          </div>
+          <div class="chat-body" id="chatBody" aria-live="polite" role="log"></div>
+          <div class="chat-quick" id="chatQuick" role="group" aria-label="Быстрые вопросы">
+            <button class="chip" type="button" data-q="не могу уснуть">Не могу уснуть</button>
+            <button class="chip" type="button" data-q="паническая атака">Паническая атака</button>
+            <button class="chip" type="button" data-q="экзамены">Стресс перед экзаменами</button>
+            <button class="chip" type="button" data-q="упражнение">Покажи упражнение</button>
+          </div>
+          <form class="chat-input" id="chatForm" autocomplete="off">
+            <label for="chatInput" class="visually-hidden">Ваше сообщение</label>
+            <input type="text" id="chatInput" placeholder="Напишите вопрос…" maxlength="200" aria-label="Сообщение помощнику" />
+            <button type="submit">Отправить</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== СОВЕТЫ (АККОРДЕОН) ===================== -->
+    <section class="section" id="tips" aria-labelledby="tips-title">
+      <div class="container">
+        <div class="section-title">
+          <h2 id="tips-title">5 ключевых привычек управления стрессом</h2>
+          <p>Нажмите на каждый блок, чтобы развернуть подробности.</p>
+        </div>
+        <div class="accordion" id="accordion">
+          <div class="acc-item">
+            <div class="acc-head" role="button" tabindex="0" aria-expanded="false">
+              <span>1. Регулярный сон (7–9 часов)</span><span class="acc-icon" aria-hidden="true">+</span>
+            </div>
+            <div class="acc-body"><p>Сон — фундамент психической устойчивости. Ложитесь и вставайте в одно время, даже в выходные. За час до сна уберите экраны: синий свет подавляет выработку мелатонина.</p></div>
+          </div>
+          <div class="acc-item">
+            <div class="acc-head" role="button" tabindex="0" aria-expanded="false">
+              <span>2. Движение 30 минут в день</span><span class="acc-icon" aria-hidden="true">+</span>
+            </div>
+            <div class="acc-body"><p>Физическая активность снижает уровень кортизола и повышает выработку эндорфинов. Подойдёт быстрая ходьба, плавание, танцы или велосипед — главное регулярность.</p></div>
+          </div>
+          <div class="acc-item">
+            <div class="acc-head" role="button" tabindex="0" aria-expanded="false">
+              <span>3. Цифровая гигиена</span><span class="acc-icon" aria-hidden="true">+</span>
+            </div>
+            <div class="acc-body"><p>Отключите push-уведомления в соцсетях, заведите «экранные часы» и правило: не брать телефон первые 30 минут после пробуждения и за час до сна.</p></div>
+          </div>
+          <div class="acc-item">
+            <div class="acc-head" role="button" tabindex="0" aria-expanded="false">
+              <span>4. Дневник эмоций</span><span class="acc-icon" aria-hidden="true">+</span>
+            </div>
+            <div class="acc-body"><p>Записывайте ситуации, мысли и чувства. Это развивает эмоциональный интеллект и помогает заметить паттерны. Достаточно 5 минут вечером.</p></div>
+          </div>
+          <div class="acc-item">
+            <div class="acc-head" role="button" tabindex="0" aria-expanded="false">
+              <span>5. Социальная опора</span><span class="acc-icon" aria-hidden="true">+</span>
+            </div>
+            <div class="acc-body"><p>Поддерживайте 2–3 близких отношения. Разговор с человеком, которому доверяете, снижает уровень стресса сильнее, чем медитация в одиночестве.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ФОРМА ОБРАТНОЙ СВЯЗИ ===================== -->
+    <section class="section section--alt" id="feedback" aria-labelledby="feedback-title">
+      <div class="container">
+        <div class="section-title">
+          <h2 id="feedback-title">Поделитесь мнением</h2>
+          <p>Анонимная обратная связь помогает сделать ресурс лучше. Имя и e-mail необязательны и не сохраняются на сервере в этой демонстрационной версии.</p>
+        </div>
+        <form class="feedback" id="feedbackForm" novalidate>
+          <div class="field">
+            <label for="fbName">Как вас зовут? (необязательно)</label>
+            <input type="text" id="fbName" name="name" maxlength="60" autocomplete="name" />
+            <p class="hint">Максимум 60 символов.</p>
+            <p class="error" id="fbNameErr">Введите имя без спецсимволов.</p>
+          </div>
+          <div class="field">
+            <label for="fbEmail">E-mail для ответа (необязательно)</label>
+            <input type="email" id="fbEmail" name="email" maxlength="80" autocomplete="email" />
+            <p class="error" id="fbEmailErr">Проверьте формат e-mail.</p>
+          </div>
+          <div class="field">
+            <label for="fbMessage">Ваше сообщение *</label>
+            <textarea id="fbMessage" name="message" rows="4" maxlength="500" required></textarea>
+            <p class="hint"><span id="fbCount">0</span>/500 символов</p>
+            <p class="error" id="fbMessageErr">Сообщение обязательно (10–500 символов).</p>
+          </div>
+          <div class="field">
+            <label class="consent">
+              <input type="checkbox" id="fbConsent" name="consent" required />
+              <span>Я согласен(на) на обработку персональных данных согласно <a href="#privacy">политике конфиденциальности</a> *</span>
+            </label>
+            <p class="error" id="fbConsentErr">Необходимо согласие.</p>
+          </div>
+          <button type="submit" class="btn btn--primary">Отправить</button>
+          <div class="form-status" id="fbStatus" role="status"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================== ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ ===================== -->
+    <section class="section" id="privacy" aria-labelledby="privacy-title">
+      <div class="container" style="max-width:760px;">
+        <h2 id="privacy-title">Политика конфиденциальности</h2>
+        <p>Настоящая политика описывает обработку данных интерактивным веб-ресурсом «Стресс под контролем» (далее — Сайт).</p>
+        <h3>1. Какие данные обрабатываются</h3>
+        <p>Сайт работает полностью на стороне браузера пользователя. Вводимые в тест, трекер, калькулятор и чат-бот данные <strong>не передаются на сервер</strong> и существуют только в памяти текущей сессии. Трекер симптомов использует localStorage вашего браузера, чтобы сохранять отметки между визитами; эти данные можно удалить в любой момент кнопкой «Сбросить».</p>
+        <h3>2. Форма обратной связи</h3>
+        <p>Если вы добровольно заполняете форму обратной связи, обрабатываются: имя (если указано), e-mail (если указан) и текст сообщения. В демонстрационной версии форма не отправляет данные на сервер. При подключении обработчика (например, Formspree) данные передаются по HTTPS на сторонний сервис.</p>
+        <h3>3. Cookies и аналитика</h3>
+        <p>Сайт не использует рекламные cookies. Аналитические метрики (если подключены) собираются в обезличенном виде и не передают персональные данные.</p>
+        <h3>4. Права пользователя</h3>
+        <p>Вы можете в любой момент очистить данные сайта через настройки браузера (Очистить данные сайта / localStorage). Для удаления уже отправленных через форму данных обратитесь к администратору проекта.</p>
+        <h3>5. Безопасность</h3>
+        <p>Сайт работает по HTTPS, использует заголовки Content-Security-Policy, X-Content-Type-Options, Referrer-Policy и Permissions-Policy. Вводимые данные санитизируются перед выводом в интерфейс (защита от XSS). Секретных ключей в клиентском коде нет.</p>
+        <h3>6. Контакты</h3>
+        <p>Вопросы по обработке данных: <a href="mailto:privacy@example.ru">privacy@example.ru</a> (демонстрационный адрес).</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== ПОДВАЛ ===================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4>Стресс под контролем</h4>
+          <p style="color:#a7f3d0;">Интерактивный ресурс для молодёжи в рамках конкурса «Точка выбора». Материалы носят информационный характер и не заменяют консультацию специалиста.</p>
+        </div>
+        <div>
+          <h4>Разделы</h4>
+          <ul>
+            <li><a href="#test">Тест стресса</a></li>
+            <li><a href="#breathing">Дыхание</a></li>
+            <li><a href="#tracker">Трекер</a></li>
+            <li><a href="#assistant">Помощник</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Помощь</h4>
+          <ul>
+            <li><a href="#privacy">Политика конфиденциальности</a></li>
+            <li><a href="#tips">Советы</a></li>
+            <li><a href="#feedback">Обратная связь</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 «Стресс под контролем» · Учебный проект · Размещено на GitHub Pages</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== СКРИПТЫ ===================== -->
+  <script>
+  (function () {
+    "use strict";
+
+    /* =========================================================
+       УТИЛИТЫ БЕЗОПАСНОСТИ
+       --------------------------------------------------------
+       Никакого innerHTML с пользовательскими данными. Текст
+       вставляется через textContent, что исключает XSS.
+       ========================================================= */
+    function escapeText(value) {
+      // Дополнительная санитизация: убираем управляющие символы и теги
+      if (typeof value !== "string") return "";
+      return value.replace(/[\u0000-\u001f\u007f]/g, "").replace(/[<>]/g, "");
+    }
+
+    function $(sel, ctx) { return (ctx || document).querySelector(sel); }
+    function $all(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
+
+    /* =========================================================
+       МОБИЛЬНОЕ МЕНЮ
+       ========================================================= */
+    var navToggle = $(".nav-toggle");
+    var navLinks = $(".nav-links");
+    if (navToggle && navLinks) {
+      navToggle.addEventListener("click", function () {
+        var isOpen = navLinks.classList.toggle("open");
+        navToggle.setAttribute("aria-expanded", String(isOpen));
+      });
+      $all("a", navLinks).forEach(function (a) {
+        a.addEventListener("click", function () {
+          navLinks.classList.remove("open");
+          navToggle.setAttribute("aria-expanded", "false");
+        });
+      });
+    }
+
+    /* =========================================================
+       АККОРДЕОН
+       ========================================================= */
+    $all(".acc-head").forEach(function (head) {
+      function toggle() {
+        var item = head.parentElement;
+        var isOpen = item.classList.toggle("open");
+        head.setAttribute("aria-expanded", String(isOpen));
+      }
+      head.addEventListener("click", toggle);
+      head.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+      });
+    });
+
+    /* =========================================================
+       АНИМАЦИЯ ЦИФР ИНФОГРАФИКИ (IntersectionObserver)
+       ========================================================= */
+    var counters = $all(".stat-num[data-count]");
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            animateCount(entry.target);
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.5 });
+      counters.forEach(function (el) { io.observe(el); });
+    } else {
+      counters.forEach(function (el) { el.textContent = el.getAttribute("data-count") + (el.getAttribute("data-count") < 10 ? "" : "%"); });
+    }
+    function animateCount(el) {
+      var target = parseInt(el.getAttribute("data-count"), 10) || 0;
+      var suffix = target < 10 ? "" : "%";
+      var start = 0, dur = 1400, t0 = null;
+      function step(ts) {
+        if (!t0) t0 = ts;
+        var p = Math.min((ts - t0) / dur, 1);
+        var val = Math.round(start + (target - start) * (1 - Math.pow(1 - p, 3)));
+        el.textContent = val + suffix;
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    /* =========================================================
+       ТЕСТ НА УРОВЕНЬ СТРЕССА
+       ========================================================= */
+    var questions = [
+      { text: "Как часто за последнюю неделю вы чувствовали напряжение или тревогу?", opts: ["Почти никогда", "Иногда", "Часто", "Почти постоянно"], w: [0,1,2,3] },
+      { text: "Как вы оцениваете качество своего сна?", opts: ["Отлично сплю", "Нормально", "С ночными пробуждениями", "Плохо или бессонница"], w: [0,1,2,3] },
+      { text: "Легко ли вам сосредоточиться на учёбе или работе?", opts: ["Очень легко", "Обычно да", "Иногда трудно", "Очень трудно"], w: [0,1,2,3] },
+      { text: "Чувствовали ли вы раздражительность или вспышки гнева?", opts: ["Нет", "Редко", "Иногда", "Часто"], w: [0,1,2,3] },
+      { text: "Как часто вы делаете перерывы для отдыха в течение дня?", opts: ["Регулярно", "Иногда", "Редко", "Почти никогда"], w: [0,1,2,3] },
+      { text: "Беспокоили ли вас головные боли, напряжение в мышцах или желудке?", opts: ["Нет", "Редко", "Иногда", "Часто"], w: [0,1,2,3] },
+      { text: "Сколько времени в день вы уделяете физической активности?", opts: ["Более 30 мин", "15–30 мин", "Менее 15 мин", "Не занимаюсь"], w: [0,1,2,3] },
+      { text: "Чувствуете ли вы поддержку со стороны близких?", opts: ["Да, всегда", "Обычно да", "Иногда нет", "Почти никогда"], w: [0,1,2,3] }
+    ];
+
+    var qIndex = 0, answers = new Array(questions.length).fill(null);
+    var questionBlock = $("#questionBlock");
+    var qNumEl = $("#qNum"), qTotalEl = $("#qTotal");
+    var progressFill = $("#progressFill");
+    var prevBtn = $("#prevBtn"), nextBtn = $("#nextBtn");
+    var quizResult = $("#quizResult");
+
+    qTotalEl.textContent = questions.length;
+
+    function renderQuestion() {
+      var q = questions[qIndex];
+      // Очищаем через removeChild, а не innerHTML
+      while (questionBlock.firstChild) questionBlock.removeChild(questionBlock.firstChild);
+
+      var h = document.createElement("h3");
+      h.textContent = (qIndex + 1) + ". " + q.text;
+      questionBlock.appendChild(h);
+
+      var opts = document.createElement("div");
+      opts.className = "options";
+      q.opts.forEach(function (opt, i) {
+        var label = document.createElement("label");
+        label.className = "option" + (answers[qIndex] === i ? " selected" : "");
+        var input = document.createElement("input");
+        input.type = "radio";
+        input.name = "q" + qIndex;
+        input.value = String(i);
+        input.checked = (answers[qIndex] === i);
+        input.addEventListener("change", function () {
+          answers[qIndex] = i;
+          $all(".option", opts).forEach(function (el) { el.classList.remove("selected"); });
+          label.classList.add("selected");
+        });
+        var span = document.createElement("span");
+        span.textContent = opt;
+        label.appendChild(input);
+        label.appendChild(span);
+        opts.appendChild(label);
+      });
+      questionBlock.appendChild(opts);
+
+      qNumEl.textContent = qIndex + 1;
+      progressFill.style.width = ((qIndex) / questions.length * 100) + "%";
+      prevBtn.disabled = (qIndex === 0);
+      nextBtn.textContent = (qIndex === questions.length - 1) ? "Завершить" : "Далее";
+    }
+
+    nextBtn.addEventListener("click", function () {
+      if (answers[qIndex] === null) {
+        // Подсветим, что нужно выбрать
+        var warn = document.createElement("p");
+        warn.style.cssText = "color:var(--color-danger);font-size:0.85rem;margin-top:0.6rem;";
+        warn.textContent = "Выберите один из вариантов ответа.";
+        var existing = questionBlock.querySelector("p[data-warn]");
+        if (existing) existing.remove();
+        warn.setAttribute("data-warn", "1");
+        questionBlock.appendChild(warn);
+        return;
+      }
+      if (qIndex < questions.length - 1) {
+        qIndex++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    prevBtn.addEventListener("click", function () {
+      if (qIndex > 0) { qIndex--; renderQuestion(); }
+    });
+
+    function showResult() {
+      var total = answers.reduce(function (acc, a, i) { return acc + questions[i].w[a]; }, 0);
+      var max = questions.length * 3;
+      var pct = Math.round(total / max * 100);
+      $("#questionBlock").style.display = "none";
+      $(".quiz-progress").style.display = "none";
+      $(".quiz-actions").style.display = "none";
+      progressFill.style.width = "100%";
+
+      var scoreEl = $("#resultScore"), levelEl = $("#resultLevel"), textEl = $("#resultText");
+      scoreEl.textContent = total + " / " + max;
+
+      var level, cls, msg;
+      if (total <= 8) {
+        level = "Низкий уровень стресса"; cls = "level-low";
+        msg = "Вы хорошо справляетесь с нагрузкой. Продолжайте заботиться о себе: сон, движение и социальные связи поддерживают устойчивость.";
+      } else if (total <= 16) {
+        level = "Умеренный уровень стресса"; cls = "level-mid";
+        msg = "Заметное напряжение. Попробуйте дыхательную практику «4-7-8» и добавьте регулярные перерывы. Если симптомы держатся дольше 2 недель — обсудите их с психологом.";
+      } else {
+        level = "Высокий уровень стресса"; cls = "level-high";
+        msg = "Высокая нагрузка, требующая внимания. Рекомендуем обратиться к специалисту (школьный/университетский психолог, врач). В экстренной ситуации звоните на единый номер 112.";
+      }
+      levelEl.textContent = level;
+      levelEl.className = "result-level " + cls;
+      textEl.textContent = msg;
+      quizResult.classList.add("show");
+    }
+
+    $("#restartBtn").addEventListener("click", function () {
+      qIndex = 0; answers = new Array(questions.length).fill(null);
+      $("#questionBlock").style.display = "";
+      $(".quiz-progress").style.display = "";
+      $(".quiz-actions").style.display = "";
+      quizResult.classList.remove("show");
+      renderQuestion();
+    });
+
+    renderQuestion();
+
+    /* =========================================================
+       ДЫХАТЕЛЬНАЯ ПРАКТИКА
+       ========================================================= */
+    var breather = $("#breather");
+    var breathPhase = $("#breathPhase");
+    var cycleCountEl = $("#cycleCount");
+    var breathBtn = $("#breathBtn");
+    var breathTimer = null, cycle = 0, phaseIdx = 0;
+    var phases = [
+      { name: "Вдох", dur: 4, cls: "inhale" },
+      { name: "Задержка", dur: 7, cls: "" },
+      { name: "Выдох", dur: 8, cls: "exhale" }
+    ];
+
+    function setPhase() {
+      var p = phases[phaseIdx];
+      breathPhase.textContent = p.name + " (" + p.dur + " с)";
+      breather.textContent = p.name;
+      breather.classList.remove("inhale", "exhale");
+      if (p.cls) breather.classList.add(p.cls);
+      breathTimer = setTimeout(function () {
+        phaseIdx++;
+        if (phaseIdx >= phases.length) {
+          phaseIdx = 0;
+          cycle++;
+          cycleCountEl.textContent = Math.min(cycle, 4);
+          if (cycle >= 4) {
+            stopBreathing();
+            breathPhase.textContent = "Готово! Вы отлично справились.";
+            breather.textContent = "✓";
+            breather.classList.remove("inhale", "exhale");
+            return;
+          }
+        }
+        setPhase();
+      }, p.dur * 1000);
+    }
+
+    function startBreathing() {
+      cycle = 0; phaseIdx = 0;
+      cycleCountEl.textContent = "0";
+      breathBtn.textContent = "Остановить";
+      setPhase();
+    }
+    function stopBreathing() {
+      if (breathTimer) { clearTimeout(breathTimer); breathTimer = null; }
+      breather.classList.remove("inhale", "exhale");
+      breathBtn.textContent = "Начать заново";
+    }
+    breathBtn.addEventListener("click", function () {
+      if (breathTimer) {
+        stopBreathing();
+        breathPhase.textContent = "Остановлено. Нажмите «Начать заново».";
+      } else {
+        breathPhase.textContent = "Подготовьтесь…";
+        startBreathing();
+      }
+    });
+
+    /* =========================================================
+       ТРЕКЕР СИМПТОМОВ
+       ========================================================= */
+    var symptoms = [
+      "Нарушения сна (бессонница или раннее пробуждение)",
+      "Постоянная усталость, отсутствие сил",
+      "Раздражительность, вспышки гнева",
+      "Трудности с концентрацией внимания",
+      "Напряжение в мышцах (шея, плечи, челюсть)",
+      "Головные боли или головокружение",
+      "Потеря или усиление аппетита",
+      "Тревожные мысли, неспособность расслабиться",
+      "Учащённое сердцебиение без нагрузки",
+      "Снижение мотивации и интереса к привычным делам",
+      "Проблемы с пищеварением (вздутие, боль)",
+      "Чувство одиночества или изоляции"
+    ];
+    var symptomList = $("#symptomList");
+    var meterValueEl = $("#meterValue"), meterFillEl = $("#meterFill"), meterNoteEl = $("#meterNote");
+    var STORAGE_KEY = "stressTrackerChecked";
+
+    function loadChecked() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch (e) { return []; }
+    }
+    function saveChecked(arr) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); } catch (e) {}
+    }
+    var checkedArr = loadChecked();
+
+    symptoms.forEach(function (symptom, i) {
+      var label = document.createElement("label");
+      label.className = "check-item" + (checkedArr[i] ? " checked" : "");
+      var input = document.createElement("input");
+      input.type = "checkbox";
+      input.checked = !!checkedArr[i];
+      input.addEventListener("change", function () {
+        checkedArr[i] = input.checked;
+        saveChecked(checkedArr);
+        label.classList.toggle("checked", input.checked);
+        updateMeter();
+      });
+      var span = document.createElement("label");
+      span.textContent = symptom;
+      span.style.cursor = "pointer";
+      label.appendChild(input);
+      label.appendChild(span);
+      symptomList.appendChild(label);
+    });
+
+    function updateMeter() {
+      var count = checkedArr.filter(Boolean).length;
+      meterValueEl.textContent = count;
+      var pct = count / symptoms.length * 100;
+      meterFillEl.style.width = pct + "%";
+      if (count === 0) meterNoteEl.textContent = "Отметьте симптомы, чтобы увидеть индикатор.";
+      else if (count <= 3) meterNoteEl.textContent = "Лёгкая нагрузка. Следите за режимом и отдыхом.";
+      else if (count <= 6) meterNoteEl.textContent = "Умеренная нагрузка. Добавьте техники релаксации.";
+      else meterNoteEl.textContent = "Высокая нагрузка. Рекомендуем обратиться к специалисту.";
+    }
+    updateMeter();
+
+    // Кнопка сброса (создаём программно)
+    var resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "btn btn--outline";
+    resetBtn.style.marginTop = "1rem";
+    resetBtn.textContent = "Сбросить трекер";
+    resetBtn.addEventListener("click", function () {
+      if (confirm("Очистить все отметки трекера?")) {
+        checkedArr = new Array(symptoms.length).fill(false);
+        saveChecked(checkedArr);
+        $all(".check-item input", symptomList).forEach(function (cb) { cb.checked = false; });
+        $all(".check-item", symptomList).forEach(function (el) { el.classList.remove("checked"); });
+        updateMeter();
+      }
+    });
+    $(".tracker-meter").appendChild(resetBtn);
+
+    /* =========================================================
+       КАЛЬКУЛЯТОР НАГРУЗКИ
+       ========================================================= */
+    var calcForm = $("#calcForm");
+    var study = $("#study"), sleep = $("#sleep"), activity = $("#activity"), screen = $("#screen");
+    var studyVal = $("#studyVal"), sleepVal = $("#sleepVal"), activityVal = $("#activityVal"), screenVal = $("#screenVal");
+    var gaugeArc = $("#gaugeArc"), gaugePct = $("#gaugePct"), gaugeStatus = $("#gaugeStatus");
+    var calcRecText = $("#calcRecText");
+    var ARC_LEN = 283; // длина дуги
+
+    function updateCalc() {
+      studyVal.textContent = study.value;
+      sleepVal.textContent = sleep.value;
+      activityVal.textContent = activity.value;
+      screenVal.textContent = screen.value;
+
+      // Алгоритм: чем больше учёбы и экрана и меньше сна/активности — тем выше нагрузка
+      var s = parseInt(study.value, 10), sl = parseInt(sleep.value, 10);
+      var a = parseInt(activity.value, 10), sc = parseInt(screen.value, 10);
+      var score = 0;
+      score += Math.min(s, 12) * 5;          // до 60
+      score += Math.min(sc, 8) * 4;           // до 32
+      score += Math.max(0, (8 - sl)) * 6;     // до 48
+      score -= Math.min(a, 10) * 4;           // до -40
+      score = Math.max(0, Math.min(score, 100));
+
+      var pct = Math.round(score);
+      gaugePct.textContent = pct;
+      var dash = (pct / 100) * ARC_LEN;
+      gaugeArc.setAttribute("stroke-dasharray", dash + " " + ARC_LEN);
+      var color;
+      if (pct < 40) { color = "#16a34a"; gaugeStatus.textContent = "Низкая нагрузка"; }
+      else if (pct < 70) { color = "#f59e0b"; gaugeStatus.textContent = "Умеренная нагрузка"; }
+      else { color = "#dc2626"; gaugeStatus.textContent = "Высокая нагрузка"; }
+      gaugeArc.setAttribute("stroke", color);
+
+      var rec;
+      if (pct < 40) {
+        rec = "Отличный баланс! Поддерживайте режим сна и физическую активность. Делитесь своими стратегиями с друзьями.";
+      } else if (pct < 70) {
+        rec = "Заметное напряжение. Сократите экранное время на 1 час в день, добавьте 15 минут активности и дыхательную практику перед сном.";
+      } else {
+        rec = "Высокая нагрузка. Рекомендуем пересмотреть расписание, делегировать задачи и обратиться к специалисту. Не откладывайте сон и отдых.";
+      }
+      calcRecText.textContent = rec;
+    }
+    [study, sleep, activity, screen].forEach(function (el) { el.addEventListener("input", updateCalc); });
+    updateCalc();
+
+    /* =========================================================
+       ЧАТ-БОТ (простой, без сервера)
+       ========================================================= */
+    var chatBody = $("#chatBody");
+    var chatForm = $("#chatForm");
+    var chatInput = $("#chatInput");
+
+    function addMsg(text, who) {
+      var div = document.createElement("div");
+      div.className = "msg " + (who === "user" ? "msg--user" : "msg--bot");
+      div.textContent = text; // textContent — защита от XSS
+      chatBody.appendChild(div);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    var botKnowledge = [
+      { keys: ["усн", "сон", "бессон"], answer: "При бессоннице попробуйте технику «4-7-8»: вдох 4 секунды, задержка 7, выдох 8. Повторите 4 раза. Также уберите экраны за час до сна и проветрите комнату." },
+      { keys: ["паник", "атак", "сердц"], answer: "При панической атаке используйте заземление 5-4-3-2-1: назовите 5 видимых предметов, 4 звука, 3 ощущения, 2 запаха, 1 вкус. Это вернёт мозг в «здесь и сейчас». Дышите медленно." },
+      { keys: ["экзамен", "сесси", "зачёт", "контрольн"], answer: "Перед экзаменом: разбейте материал на части по 25 минут (метод Помодоро), делайте перерыв 5 минут. В день экзамена — лёгкий завтрак, 10 минут ходьбы и дыхательная практика." },
+      { keys: ["упражн", "техник", "дыхан"], answer: "Базовое упражнение: вдох через нос 4 секунды → задержка 7 секунд → выдох через рот 8 секунд. Сделайте 4 цикла. Это активирует парасимпатическую нервную систему." },
+      { keys: ["трев", "волн"], answer: "При тревоге помогает «называние»: проговорите про себя, что чувствуете («я замечаю тревогу»). Это снижает активность миндалины. Добавьте 5 глубоких выдохов." },
+      { keys: ["гнев", "злост", "раздраж"], answer: "При раздражении сделайте паузу 10 секунд: вдох-выдох, посчитайте до 10. Затем выйдите на 5 минут пройтись. Физическое движение снижает уровень адреналина." },
+      { keys: ["устал", "нет сил", "выгор"], answer: "Признаки выгорания: хроническая усталость, цинизм, снижение эффективности. Срочно — отдых без экранов, 8 часов сна и разговор с близким. Если держится >2 недель — к специалисту." },
+      { keys: ["привет", "здравств", "hi", "hello"], answer: "Здравствуйте! Я виртуальный помощник проекта «Стресс под контролем». Спросите про сон, тревогу, панические атаки, экзамены или техники дыхания." }
+    ];
+
+    function botAnswer(raw) {
+      var q = escapeText(raw).toLowerCase();
+      if (!q) return "Пожалуйста, сформулируйте вопрос чуть подробнее.";
+      for (var i = 0; i < botKnowledge.length; i++) {
+        var k = botKnowledge[i];
+        for (var j = 0; j < k.keys.length; j++) {
+          if (q.indexOf(k.keys[j]) !== -1) return k.answer;
+        }
+      }
+      return "Я ещё учусь. Попробуйте спросить про: сон, тревогу, панические атаки, экзамены или дыхательные упражнения. При затяжном стрессе обратитесь к специалисту.";
+    }
+
+    chatForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var txt = chatInput.value.trim();
+      if (!txt) return;
+      addMsg(txt, "user");
+      chatInput.value = "";
+      setTimeout(function () { addMsg(botAnswer(txt), "bot"); }, 350);
+    });
+
+    $all(".chip", $("#chatQuick")).forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        var q = chip.getAttribute("data-q");
+        addMsg(q, "user");
+        setTimeout(function () { addMsg(botAnswer(q), "bot"); }, 350);
+      });
+    });
+
+    // Приветствие
+    addMsg("Здравствуйте! Я помощник «Стресс под контролем». Задайте вопрос или выберите быстрый вариант ниже.", "bot");
+
+    /* =========================================================
+       ФОРМА ОБРАТНОЙ СВЯЗИ
+       ========================================================= */
+    var fbForm = $("#feedbackForm");
+    var fbName = $("#fbName"), fbEmail = $("#fbEmail"), fbMessage = $("#fbMessage"), fbConsent = $("#fbConsent");
+    var fbCount = $("#fbCount"), fbStatus = $("#fbStatus");
+
+    fbMessage.addEventListener("input", function () {
+      fbCount.textContent = fbMessage.value.length;
+    });
+
+    function setFieldError(input, errEl, hasErr) {
+      var field = input.closest(".field") || input.parentElement;
+      if (hasErr) field.classList.add("invalid"); else field.classList.remove("invalid");
+    }
+
+    fbForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      fbStatus.className = "form-status";
+      fbStatus.textContent = "";
+
+      var valid = true;
+      var name = fbName.value.trim();
+      var email = fbEmail.value.trim();
+      var msg = fbMessage.value.trim();
+
+      // Валидация имени (если заполнено)
+      if (name && !/^[А-Яа-яЁёA-Za-z\s\-']{2,60}$/.test(name)) {
+        setFieldError(fbName, $("#fbNameErr"), true); valid = false;
+      } else setFieldError(fbName, $("#fbNameErr"), false);
+
+      // Валидация email (если заполнено)
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        setFieldError(fbEmail, $("#fbEmailErr"), true); valid = false;
+      } else setFieldError(fbEmail, $("#fbEmailErr"), false);
+
+      // Сообщение обязательно
+      if (msg.length < 10 || msg.length > 500) {
+        setFieldError(fbMessage, $("#fbMessageErr"), true); valid = false;
+      } else setFieldError(fbMessage, $("#fbMessageErr"), false);
+
+      // Согласие
+      if (!fbConsent.checked) {
+        fbConsent.closest(".field").classList.add("invalid"); valid = false;
+      } else fbConsent.closest(".field").classList.remove("invalid");
+
+      if (!valid) {
+        fbStatus.className = "form-status error";
+        fbStatus.textContent = "Проверьте выделенные поля.";
+        return;
+      }
+
+      // Демонстрационная версия: не отправляем на сервер
+      // В реальном проекте — fetch POST на /api/feedback через HTTPS-прокси
+      fbStatus.className = "form-status success";
+      fbStatus.textContent = "Спасибо! Ваше сообщение получено (демонстрационный режим — данные не отправлены на сервер).";
+      fbForm.reset();
+      fbCount.textContent = "0";
+    });
+
+  })();
+  </script>
+</body>
+</html>
